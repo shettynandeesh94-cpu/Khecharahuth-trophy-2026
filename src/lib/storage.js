@@ -185,6 +185,14 @@ export async function checkAdminSession() {
   return sessionStorage.getItem(LOCAL_ADMIN_SESSION_KEY) === 'true'
 }
 
+export async function getAdminEmail() {
+  if (isSupabaseConfigured && supabase) {
+    const { data } = await supabase.auth.getSession()
+    return data?.session?.user?.email || ''
+  }
+  return ''
+}
+
 export async function loginAdmin({ email, password, demoPasscode }) {
   if (isSupabaseConfigured && supabase) {
     const { data, error } = await supabase.auth.signInWithPassword({

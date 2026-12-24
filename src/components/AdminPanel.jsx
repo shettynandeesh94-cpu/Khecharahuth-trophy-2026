@@ -31,6 +31,7 @@ import { useLang } from '../context/LanguageContext'
 import { isSupabaseConfigured } from '../lib/supabase'
 import {
   checkAdminSession,
+  getAdminEmail,
   loginAdmin,
   logoutAdmin,
   fetchAllPlayersAdmin,
@@ -47,6 +48,7 @@ import {
 export default function AdminPanel({ open, onClose, onPlayersChanged }) {
   const { lang, tr } = useLang()
   const [authenticated, setAuthenticated] = useState(false)
+  const [adminEmail, setAdminEmail] = useState('')
   const [checkingAuth, setCheckingAuth] = useState(true)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -80,8 +82,10 @@ export default function AdminPanel({ open, onClose, onPlayersChanged }) {
     ;(async () => {
       setCheckingAuth(true)
       const ok = await checkAdminSession()
+      const currentEmail = ok ? await getAdminEmail() : ''
       if (!mounted) return
       setAuthenticated(ok)
+      setAdminEmail(currentEmail)
       setCheckingAuth(false)
       if (ok) {
         loadPlayers()
@@ -162,6 +166,7 @@ export default function AdminPanel({ open, onClose, onPlayersChanged }) {
         demoPasscode: TOURNAMENT.demoAdminPasscode,
       })
       setAuthenticated(true)
+      setAdminEmail(await getAdminEmail())
       setPassword('')
       await loadPlayers()
     } catch (err) {
@@ -176,6 +181,7 @@ export default function AdminPanel({ open, onClose, onPlayersChanged }) {
   const handleLogout = async () => {
     await logoutAdmin()
     setAuthenticated(false)
+    setAdminEmail('')
     setPlayers([])
   }
 
@@ -237,14 +243,21 @@ export default function AdminPanel({ open, onClose, onPlayersChanged }) {
 
           <div className="flex items-center gap-2 no-print">
             {authenticated && (
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/8 hover:bg-white/15 text-xs font-bold text-slate-200 cursor-pointer"
-              >
-                <LogOut className="w-4 h-4" />
-                <span className="hidden sm:inline">{tr('ಲಾಗೌಟ್', 'Logout')}</span>
-              </button>
+              <>
+                {adminEmail && (
+                  <span className="hidden md:inline-block px-3 py-1.5 rounded-xl bg-white/6 border border-white/10 text-[11px] font-semibold text-blue-200 max-w-[200px] truncate">
+                    {adminEmail}
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/8 hover:bg-white/15 text-xs font-bold text-slate-200 cursor-pointer"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span className="hidden sm:inline">{tr('ಲಾಗೌಟ್', 'Logout')}</span>
+                </button>
+              </>
             )}
             <button
               type="button"
