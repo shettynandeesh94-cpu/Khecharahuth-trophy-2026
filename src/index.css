@@ -203,3 +203,249 @@
     color: #0f172a !important;
   }
 }
+
+/* =========================================================================
+   LIGHT THEME ("Daylight Championship" Mode)
+   Activated when <html class="light"> is set by ThemeContext
+   ========================================================================= */
+html.light {
+  background-color: #f3f6fc;
+  color: #0f172a;
+}
+
+html.light body {
+  background-color: #f3f6fc;
+  color: #0f172a;
+  background-image:
+    radial-gradient(ellipse 85% 50% at 50% -10%, rgba(37, 99, 235, 0.14), transparent 62%),
+    radial-gradient(ellipse 65% 40% at 88% 28%, rgba(245, 158, 11, 0.14), transparent 55%),
+    radial-gradient(ellipse 65% 40% at 12% 68%, rgba(59, 130, 246, 0.12), transparent 55%);
+}
+
+html.light .court-pattern {
+  background-image:
+    linear-gradient(rgba(30, 64, 175, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(30, 64, 175, 0.06) 1px, transparent 1px);
+}
+
+html.light .floodlight-left,
+html.light .floodlight-right {
+  opacity: 0.25;
+}
+
+/* Rich high-contrast metallic gold heading on light background */
+html.light .text-gold-gradient {
+  background: linear-gradient(180deg, #b45309 0%, #d97706 48%, #92400e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 6px rgba(217, 119, 6, 0.18));
+}
+
+html.light .text-silver-gradient {
+  background: linear-gradient(180deg, #334155 0%, #64748b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html.light .text-bronze-gradient {
+  background: linear-gradient(180deg, #c2410c 0%, #9a3412 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Crisp frosted white glass panels on main page */
+html.light main .glass-panel {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.94), rgba(248, 250, 255, 0.92));
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  box-shadow:
+    0 14px 36px -18px rgba(15, 23, 42, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+html.light main .glass-gold {
+  background: linear-gradient(145deg, rgba(255, 252, 240, 0.97), rgba(255, 255, 255, 0.96));
+  border: 1.5px solid rgba(217, 119, 6, 0.42);
+  box-shadow:
+    0 18px 44px -18px rgba(217, 119, 6, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+/* Mobile drawer light surface */
+html.light header div.lg\:hidden {
+  background: rgba(255, 255, 255, 0.98) !important;
+  border-bottom-color: rgba(217, 119, 6, 0.25) !important;
+}
+
+/* Navbar & Footer surfaces */
+html.light header {
+  background: rgba(255, 255, 255, 0.88) !important;
+  border-bottom: 1px solid rgba(217, 119, 6, 0.22) !important;
+  box-shadow: 0 6px 24px -12px rgba(15, 23, 42, 0.14) !important;
+}
+
+html.light footer {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-top-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+/* Text inversion inside light page surfaces (keep dark broadcast cards & buttons untouched!) */
+html.light section :is(.text-white, .text-slate-100, .text-slate-200) {
+  color: #0f172a;
+}
+
+html.light header :is(.text-white, .text-slate-100, .text-slate-200) {
+  color: #0f172a;
+}
+
+html.light section .text-slate-300,
+html.light footer .text-slate-400 {
+  color: #334155;
+}
+
+html.light section .text-slate-400 {
+  color: #475569;
+}
+
+html.light section .text-blue-200,
+html.light section .text-blue-200\/90,
+html.light section .text-blue-300,
+html.light header .text-blue-200\/80 {
+  color: #1e40af;
+}
+
+html.light section .text-amber-300,
+html.light section .text-amber-200,
+html.light section .text-amber-200\/90,
+html.light header .text-amber-300,
+html.light footer .text-amber-300\/80 {
+  color: #b45309;
+}
+
+html.light section .text-emerald-300,
+html.light section .text-emerald-100 {
+  color: #047857;
+}
+
+html.light section .text-rose-200 {
+  color: #be123c;
+}
+
+/* Subtle light inner boxes inside main page only */
+html.light main [class*="bg-[#040e29]"],
+html.light main [class*="bg-[#040d28]"],
+html.light main [class*="bg-blue-950/5"],
+html.light main [class*="bg-blue-950/7"] {
+  background-color: #eef3fb !important;
+  border-color: rgba(30, 64, 175, 0.16) !important;
+}
+
+/* Inputs, selects, textareas in light mode (main page only) */
+html.light main input:not([type="checkbox"]),
+html.light main select,
+html.light main textarea {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+html.light main input::placeholder,
+html.light main textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+html.light section [class*="bg-white/5"],
+html.light section [class*="bg-white/6"],
+html.light section [class*="bg-white/8"],
+html.light header [class*="bg-white/5"],
+html.light header [class*="bg-white/8"] {
+  background-color: rgba(15, 23, 42, 0.05) !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}
+
+/* Preserve white text on solid colored buttons */
+html.light .bg-emerald-500,
+html.light .bg-emerald-500 span,
+html.light .bg-emerald-500 svg {
+  color: #022c22 !important;
+}
+
+html.light .bg-blue-600,
+html.light .bg-blue-600 span,
+html.light .bg-blue-600 svg,
+html.light .bg-rose-500,
+html.light .bg-rose-500 span,
+html.light .bg-rose-500 svg {
+  color: #ffffff !important;
+}
+
+html.light .bg-amber-400,
+html.light .bg-amber-400 span,
+html.light .bg-amber-400 svg {
+  color: #0f172a !important;
+}
+
+/* Keep dark stadium cards (Live Bidding Preview, Digital Pass, Payment QR wrapper, Hero year pill) crisp and dramatic! */
+html.light [class*="from-[#0e2a6d]"],
+html.light [class*="from-[#0a1e4d]"],
+html.light [class*="from-[#0b1f54]"],
+html.light [class*="from-[#102d74]"],
+html.light [class*="from-[#11317d]"],
+html.light [class*="from-blue-950/90"] {
+  color: #ffffff !important;
+}
+
+html.light [class*="from-[#0e2a6d]"] :is(.text-white, .text-slate-100, .text-slate-200, h4, h3),
+html.light [class*="from-[#0a1e4d]"] :is(.text-white, .text-slate-100, .text-slate-200),
+html.light [class*="from-[#0b1f54]"] :is(.text-white, .text-slate-100, .text-slate-200),
+html.light [class*="from-[#102d74]"] :is(.text-white, .text-slate-100, .text-slate-200),
+html.light [class*="from-[#11317d]"] :is(.text-white, .text-slate-100, .text-slate-200),
+html.light [class*="from-blue-950/90"] .text-white {
+  color: #ffffff !important;
+}
+
+html.light [class*="from-[#0e2a6d]"] .text-blue-200,
+html.light [class*="from-[#0a1e4d]"] .text-blue-200,
+html.light [class*="from-[#0b1f54]"] .text-blue-200\/90,
+html.light [class*="from-[#102d74]"] .text-blue-200 {
+  color: #bfdbfe !important;
+}
+
+html.light [class*="from-[#0e2a6d]"] [class*="bg-blue-950/7"],
+html.light [class*="from-[#0a1e4d]"] [class*="bg-white/5"] {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+html.light [class*="from-[#0a1e4d]"] .text-slate-400,
+html.light [class*="from-[#0b1f54]"] .text-slate-400 {
+  color: #94a3b8 !important;
+}
+
+html.light [class*="from-[#0b1f54]"] .text-amber-300,
+html.light [class*="from-[#0a1e4d]"] .text-amber-300,
+html.light [class*="from-[#0a1e4d]"] .text-amber-200 {
+  color: #fde047 !important;
+}
+
+html.light [class*="from-[#0b1f54]"] .text-emerald-100 {
+  color: #d1fae5 !important;
+}
+
+/* Mobile bottom sticky bar in light mode */
+html.light .sm\:hidden.fixed.bottom-0 {
+  background: linear-gradient(to top, #f3f6fc, rgba(243, 246, 252, 0.92), transparent) !important;
+}
+
+/* Scrollbar in light mode */
+html.light ::-webkit-scrollbar-track {
+  background: #e2e8f0;
+}
+html.light ::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+}
+html.light ::-webkit-scrollbar-thumb:hover {
+  background: #d97706;
+}

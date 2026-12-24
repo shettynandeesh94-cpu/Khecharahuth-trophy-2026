@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Menu, X, ShieldCheck, UserPlus, Languages } from 'lucide-react'
+import { Menu, X, ShieldCheck, UserPlus, Languages, Sun, Moon } from 'lucide-react'
 import { TOURNAMENT } from '../config'
 import { useLang } from '../context/LanguageContext'
+import { useTheme } from '../context/ThemeContext'
 import Emblem from './Emblem'
 
 const NAV_LINKS = [
@@ -13,6 +14,7 @@ const NAV_LINKS = [
 
 export default function Navbar({ onOpenAdmin }) {
   const { lang, setLang, tr } = useLang()
+  const { isLight, toggleTheme } = useTheme()
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
 
@@ -90,6 +92,21 @@ export default function Navbar({ onOpenAdmin }) {
                 EN
               </button>
             </div>
+
+            {/* Theme Toggle */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              title={
+                isLight
+                  ? tr('ಡಾರ್ಕ್ ಥೀಮ್‌ಗೆ ಬದಲಾಯಿಸಿ', 'Switch to Dark Theme')
+                  : tr('ಲೈಟ್ ಥೀಮ್‌ಗೆ ಬದಲಾಯಿಸಿ', 'Switch to Light Theme')
+              }
+              aria-label={isLight ? 'Switch to dark theme' : 'Switch to light theme'}
+              className="p-2 rounded-xl bg-white/8 hover:bg-white/14 border border-amber-400/30 text-amber-300 transition-all cursor-pointer shrink-0"
+            >
+              {isLight ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+            </button>
 
             <button
               type="button"
