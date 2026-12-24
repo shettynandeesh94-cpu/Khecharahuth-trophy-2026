@@ -72,6 +72,11 @@ export default function Hero({ onOpenPoster }) {
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col items-center text-center">
+          {/* Sacred blessing line from poster */}
+          <p className="text-xs sm:text-sm font-semibold text-amber-200/90 tracking-wide mb-2.5">
+            {tr(TOURNAMENT.blessing, TOURNAMENT.blessingEn)}
+          </p>
+
           {/* Organizer badge */}
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400/12 border border-amber-400/35 text-amber-300 text-xs sm:text-sm font-bold shadow-[0_0_24px_rgba(250,204,21,0.18)] mb-3">
             <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />

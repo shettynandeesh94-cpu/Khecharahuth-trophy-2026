@@ -6,6 +6,8 @@
  */
 
 export const TOURNAMENT = {
+  blessing: '॥ಶ್ರೀ ಮಹಾಗಣಪತಿ ಖೇಚರಾಹುತ ಪ್ರಸನ್ನ॥',
+  blessingEn: '|| Sri Mahaganapathi Khecharahuta Prasanna ||',
   organizer: 'ಬಿಲ್ಲಾಡಿ ಫ್ರೆಂಡ್ಸ್ ಬಿಲ್ಲಾಡಿ',
   organizerEn: 'Billadi Friends Billadi',
   auspices: 'ಇವರ ಆಶ್ರಯದಲ್ಲಿ',
@@ -47,14 +49,33 @@ export const TOURNAMENT = {
   googleMapsUrl:
     'https://www.google.com/maps/search/?api=1&query=Government+Higher+Primary+School+Januvarukatte+Billadi',
 
-  // ಸಂಪರ್ಕ ಸಂಖ್ಯೆ (ವಾಟ್ಸಾಪ್ ಮತ್ತು ಕರೆ)
+  // ಸಂಪರ್ಕ ಸಂಖ್ಯೆಗಳು (ಮಾಹಿತಿಗಾಗಿ & ವಾಟ್ಸಾಪ್ ನೋಂದಣಿ)
   contactPhone: '9611176587',
   contactWhatsappCountry: '919611176587',
+  contacts: [
+    {
+      name: 'ವಿಲಾಸ್',
+      nameEn: 'Vilas',
+      phone: '9743321614',
+      whatsappCountry: '919743321614',
+    },
+    {
+      name: 'ಅನುಷ್',
+      nameEn: 'Anush',
+      phone: '8971815994',
+      whatsappCountry: '918971815994',
+    },
+    {
+      name: 'ನಿತಿನ್',
+      nameEn: 'Nithin',
+      phone: '9611176587',
+      whatsappCountry: '919611176587',
+    },
+  ],
 
   // ಪಾವತಿ ವಿವರಗಳು
-  // ಪ್ರಮುಖ ಸೂಚನೆ: ನಿಮ್ಮ ಮೂಲ PhonePe/Google Pay UPI ID ಯನ್ನು ಇಲ್ಲಿ ಸರಿಯಾಗಿ ನಮೂದಿಸಿ!
   paymentPayeeName: 'Vilas Shetty',
-  paymentUpiId: '', // <-- ಇಲ್ಲಿ ನಿಮ್ಮ ನಿಖರವಾದ UPI ID ಹಾಕಿ (ಉದಾ: yourname@okicici)
+  paymentUpiId: 'vs5069657-1@okhdfcbank',
   paymentQrImage: '/assets/payment-qr.png',
   posterImage: '/assets/poster.jpg',
 
