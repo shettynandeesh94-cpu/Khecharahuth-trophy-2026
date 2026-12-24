@@ -299,3 +299,173 @@ export async function downloadPlayerPassPNG(player, tournament, lang = 'kn') {
   link.click()
   document.body.removeChild(link)
 }
+
+/**
+ * ಬಿಡ್ಡಿಂಗ್ ದಿನ (11-01-2027) ಪ್ರೊಜೆಕ್ಟರ್/ವಾಟ್ಸಾಪ್‌ಗಾಗಿ
+ * ಆಟಗಾರರ ಆಕರ್ಷಕ Auction Card PNG ಡೌನ್‌ಲೋಡ್ (ಫೋನ್ & UTR ರಹಿತ).
+ */
+export async function downloadAuctionCardPNG(player, tournament, lang = 'kn') {
+  const isEn = lang === 'en'
+  const canvas = document.createElement('canvas')
+  canvas.width = 1080
+  canvas.height = 1350
+  const ctx = canvas.getContext('2d')
+
+  // Stadium night background
+  const bg = ctx.createRadialGradient(540, 320, 80, 540, 675, 980)
+  bg.addColorStop(0, '#173d94')
+  bg.addColorStop(0.5, '#081a4a')
+  bg.addColorStop(1, '#03081a')
+  ctx.fillStyle = bg
+  ctx.fillRect(0, 0, 1080, 1350)
+
+  // Gold metallic gradient
+  const goldGrad = ctx.createLinearGradient(0, 0, 1080, 0)
+  goldGrad.addColorStop(0, '#b45309')
+  goldGrad.addColorStop(0.5, '#fef08a')
+  goldGrad.addColorStop(1, '#b45309')
+
+  // Outer broadcast border
+  ctx.fillStyle = goldGrad
+  ctx.fillRect(0, 0, 1080, 18)
+  ctx.fillRect(0, 1332, 1080, 18)
+  ctx.strokeStyle = 'rgba(250, 204, 21, 0.6)'
+  ctx.lineWidth = 4
+  ctx.strokeRect(36, 44, 1008, 1262)
+
+  await document.fonts.ready
+
+  ctx.textAlign = 'center'
+  ctx.fillStyle = '#fde68a'
+  ctx.font = '700 32px "Noto Sans Kannada", sans-serif'
+  ctx.fillText(isEn ? tournament.organizerEn : tournament.organizer, 540, 114)
+
+  ctx.fillStyle = '#facc15'
+  ctx.font = '800 62px "Baloo Tamma 2", "Noto Sans Kannada", sans-serif'
+  ctx.fillText(`${isEn ? tournament.titleEn : tournament.title} ${tournament.year}`, 540, 198)
+
+  // Auction badge
+  ctx.fillStyle = 'rgba(250, 204, 21, 0.16)'
+  ctx.strokeStyle = '#facc15'
+  ctx.lineWidth = 2.5
+  ctx.beginPath()
+  ctx.roundRect(310, 228, 460, 56, 28)
+  ctx.fill()
+  ctx.stroke()
+  ctx.fillStyle = '#fef08a'
+  ctx.font = '800 26px "Noto Sans Kannada", sans-serif'
+  ctx.fillText(
+    isEn ? 'PLAYER AUCTION CARD • 11-01-2027' : 'ಆಟಗಾರರ ಬಿಡ್ಡಿಂಗ್ ಕಾರ್ಡ್ • 11-01-2027',
+    540,
+    265
+  )
+
+  // Large square-rounded portrait photo
+  const px = 310
+  const py = 330
+  const ps = 460
+  ctx.save()
+  ctx.fillStyle = goldGrad
+  ctx.beginPath()
+  ctx.roundRect(px - 8, py - 8, ps + 16, ps + 16, 42)
+  ctx.fill()
+  ctx.restore()
+
+  ctx.save()
+  ctx.beginPath()
+  ctx.roundRect(px, py, ps, ps, 36)
+  ctx.clip()
+  ctx.fillStyle = '#0f255e'
+  ctx.fillRect(px, py, ps, ps)
+
+  if (player.photo_url) {
+    try {
+      const img = await new Promise((res, rej) => {
+        const im = new Image()
+        im.crossOrigin = 'anonymous'
+        im.onload = () => res(im)
+        im.onerror = rej
+        im.src = player.photo_url
+      })
+      const aspect = img.width / img.height
+      let dw = ps
+      let dh = ps
+      if (aspect > 1) dw = dh * aspect
+      else dh = dw / aspect
+      ctx.drawImage(img, px + (ps - dw) / 2, py + (ps - dh) / 2, dw, dh)
+    } catch {
+      ctx.fillStyle = '#facc15'
+      ctx.font = '800 180px "Noto Sans Kannada", sans-serif'
+      ctx.fillText((player.full_name || 'P').charAt(0), 540, py + 290)
+    }
+  } else {
+    ctx.fillStyle = '#facc15'
+    ctx.font = '800 180px "Noto Sans Kannada", sans-serif'
+    ctx.fillText((player.full_name || 'P').charAt(0), 540, py + 290)
+  }
+  ctx.restore()
+
+  // Reg code pill overlapping bottom edge of photo
+  ctx.fillStyle = '#facc15'
+  ctx.beginPath()
+  ctx.roundRect(380, py + ps - 32, 320, 68, 20)
+  ctx.fill()
+  ctx.fillStyle = '#04102b'
+  ctx.font = '900 38px system-ui, sans-serif'
+  ctx.fillText(player.reg_code, 540, py + ps + 16)
+
+  // Playing position pill
+  const posText = getPositionLabel(player.position, lang)
+  ctx.fillStyle = '#1d4ed8'
+  ctx.beginPath()
+  ctx.roundRect(310, 868, 460, 64, 32)
+  ctx.fill()
+  ctx.strokeStyle = '#60a5fa'
+  ctx.lineWidth = 2
+  ctx.stroke()
+  ctx.fillStyle = '#ffffff'
+  ctx.font = '800 32px "Noto Sans Kannada", sans-serif'
+  ctx.fillText(posText, 540, 911)
+
+  // Big bold Player Name
+  ctx.fillStyle = '#ffffff'
+  ctx.font = '800 72px "Baloo Tamma 2", "Noto Sans Kannada", sans-serif'
+  ctx.fillText(player.full_name, 540, 1022)
+
+  // Village & Age
+  ctx.fillStyle = '#93c5fd'
+  ctx.font = '700 36px "Noto Sans Kannada", sans-serif'
+  ctx.fillText(
+    `${player.village}   •   ${isEn ? `Age: ${player.age}` : `ವಯಸ್ಸು: ${player.age}`}`,
+    540,
+    1088
+  )
+
+  // Category box
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.08)'
+  ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)'
+  ctx.lineWidth = 2
+  ctx.beginPath()
+  ctx.roundRect(140, 1132, 800, 74, 20)
+  ctx.fill()
+  ctx.stroke()
+  ctx.fillStyle = '#fef08a'
+  ctx.font = '700 32px "Noto Sans Kannada", sans-serif'
+  ctx.fillText(getCategoryLabel(player.category, lang), 540, 1180)
+
+  // Footer venue
+  ctx.fillStyle = '#cbd5e1'
+  ctx.font = '600 24px "Noto Sans Kannada", sans-serif'
+  ctx.fillText(
+    `${isEn ? tournament.venueFullEn : tournament.venueFull}  •  ${tournament.matchDateText}`,
+    540,
+    1264
+  )
+
+  const link = document.createElement('a')
+  link.download = `${player.reg_code}-auction-card.png`
+  link.href = canvas.toDataURL('image/png')
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+}

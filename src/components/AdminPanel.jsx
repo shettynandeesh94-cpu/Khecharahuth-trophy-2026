@@ -13,6 +13,10 @@ import {
   Eye,
   Database,
   RefreshCw,
+  Gavel,
+  ChevronLeft,
+  ChevronRight,
+  IdCard,
 } from 'lucide-react'
 import {
   TOURNAMENT,
@@ -34,7 +38,11 @@ import {
   deletePlayerRecord,
   getPaymentProofUrl,
 } from '../lib/storage'
-import { exportPlayersToCSV, formatKannadaDateTime } from '../lib/utils'
+import {
+  exportPlayersToCSV,
+  formatKannadaDateTime,
+  downloadAuctionCardPNG,
+} from '../lib/utils'
 
 export default function AdminPanel({ open, onClose, onPlayersChanged }) {
   const { lang, tr } = useLang()
@@ -53,6 +61,8 @@ export default function AdminPanel({ open, onClose, onPlayersChanged }) {
   const [proofPreviewUrl, setProofPreviewUrl] = useState('')
   const [proofPreviewPlayer, setProofPreviewPlayer] = useState(null)
   const [actionBusyId, setActionBusyId] = useState('')
+  const [auctionIndex, setAuctionIndex] = useState(null)
+  const [downloadingCard, setDownloadingCard] = useState(false)
 
   const loadPlayers = async () => {
     setLoading(true)
@@ -108,7 +118,38 @@ export default function AdminPanel({ open, onClose, onPlayersChanged }) {
     return { total: players.length, pending, approved, refunded, totalCollection }
   }, [players])
 
+  // Keyboard navigation inside live auction card projector view
+  useEffect(() => {
+    if (auctionIndex === null) return
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setAuctionIndex(null)
+      if (e.key === 'ArrowRight') {
+        setAuctionIndex((prev) => (prev === null ? null : (prev + 1) % filtered.length))
+      }
+      if (e.key === 'ArrowLeft') {
+        setAuctionIndex((prev) =>
+          prev === null ? null : (prev - 1 + filtered.length) % filtered.length
+        )
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [auctionIndex, filtered.length])
+
   if (!open) return null
+
+  const activeAuctionPlayer =
+    auctionIndex !== null && filtered[auctionIndex] ? filtered[auctionIndex] : null
+
+  const handleDownloadAuctionCard = async () => {
+    if (!activeAuctionPlayer) return
+    setDownloadingCard(true)
+    try {
+      await downloadAuctionCardPNG(activeAuctionPlayer, TOURNAMENT, lang)
+    } finally {
+      setDownloadingCard(false)
+    }
+  }
 
   const handleLogin = async (e) => {
     e.preventDefault()
@@ -364,6 +405,16 @@ export default function AdminPanel({ open, onClose, onPlayersChanged }) {
 
                 <button
                   type="button"
+                  onClick={() => setAuctionIndex(0)}
+                  disabled={filtered.length === 0}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 border border-blue-400/50 text-xs font-extrabold text-white shadow-lg cursor-pointer disabled:opacity-50"
+                >
+                  <Gavel className="w-4 h-4 text-amber-300" />
+                  <span>{tr('ಬಿಡ್ಡಿಂಗ್ ಕಾರ್ಡ್ ಮೋಡ್', 'Live Auction Mode')}</span>
+                </button>
+
+                <button
+                  type="button"
                   onClick={() => exportPlayersToCSV(filtered, lang)}
                   disabled={filtered.length === 0}
                   className="btn-gold inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer disabled:opacity-50"
@@ -454,6 +505,19 @@ export default function AdminPanel({ open, onClose, onPlayersChanged }) {
 
                         {/* Actions */}
                         <div className="flex flex-wrap items-center gap-2 shrink-0 no-print">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const idx = filtered.findIndex((item) => item.id === p.id)
+                              setAuctionIndex(idx >= 0 ? idx : 0)
+                            }}
+                            title={tr('ಬಿಡ್ಡಿಂಗ್ ಕಾರ್ಡ್ ತೋರಿಸಿ', 'Show Auction Card')}
+                            className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-amber-400/18 hover:bg-amber-400/30 border border-amber-400/45 text-xs font-bold text-amber-200 cursor-pointer"
+                          >
+                            <IdCard className="w-3.5 h-3.5" />
+                            <span>{tr('ಕಾರ್ಡ್', 'Card')}</span>
+                          </button>
+
                           {p.payment_screenshot_url && (
                             <button
                               type="button"
@@ -516,6 +580,130 @@ export default function AdminPanel({ open, onClose, onPlayersChanged }) {
           )}
         </div>
       </div>
+
+      {/* Live Auction Card Projector Modal (Jan 11 Bidding Day) */}
+      {activeAuctionPlayer && (
+        <div
+          className="fixed inset-0 z-[95] bg-[#020617]/96 backdrop-blur-xl flex flex-col items-center justify-center p-3 sm:p-6 overflow-y-auto"
+          onClick={() => setAuctionIndex(null)}
+        >
+          <div
+            className="w-full max-w-2xl flex flex-col items-center gap-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Top Bar */}
+            <div className="w-full flex items-center justify-between gap-2 px-1">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-xs font-extrabold">
+                <Gavel className="w-3.5 h-3.5" />
+                <span>
+                  {tr('ಬಿಡ್ಡಿಂಗ್ ಕಾರ್ಡ್', 'AUCTION CARD')} • {auctionIndex + 1} / {filtered.length}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setAuctionIndex(null)}
+                aria-label={tr('ಮುಚ್ಚಿ', 'Close')}
+                className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Broadcast-Style Player Auction Card (NO phone/UTR shown publicly!) */}
+            <div className="w-full relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#102d74] via-[#071845] to-[#03091d] border-2 border-amber-400/75 p-6 sm:p-9 shadow-[0_30px_90px_rgba(245,158,11,0.3)] text-center">
+              <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[420px] h-[220px] rounded-full bg-amber-400/18 blur-3xl" />
+
+              <div className="relative z-10 flex flex-col items-center">
+                <div className="text-xs sm:text-sm font-bold text-amber-200/90 tracking-wide">
+                  {tr(TOURNAMENT.organizer, TOURNAMENT.organizerEn)}
+                </div>
+                <div className="font-display text-2xl sm:text-4xl font-extrabold text-gold-gradient leading-tight mt-0.5 mb-5">
+                  {tr(TOURNAMENT.title, TOURNAMENT.titleEn)} {TOURNAMENT.year}
+                </div>
+
+                {/* Big Player Portrait */}
+                <div className="relative mb-7">
+                  <div className="w-48 h-48 sm:w-64 sm:h-64 rounded-3xl overflow-hidden border-4 border-amber-400 shadow-[0_18px_45px_rgba(0,0,0,0.6)] bg-blue-950 flex items-center justify-center">
+                    {activeAuctionPlayer.photo_url ? (
+                      <img
+                        src={activeAuctionPlayer.photo_url}
+                        alt={activeAuctionPlayer.full_name}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <span className="font-display text-7xl font-extrabold text-amber-300">
+                        {String(activeAuctionPlayer.full_name || 'P').charAt(0)}
+                      </span>
+                    )}
+                  </div>
+                  <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 px-5 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-black text-lg sm:text-xl tracking-wide shadow-xl whitespace-nowrap">
+                    {activeAuctionPlayer.reg_code}
+                  </div>
+                </div>
+
+                <span className="px-4 py-1.5 rounded-full bg-blue-600/80 border border-blue-400/60 text-white text-sm sm:text-base font-extrabold mb-3">
+                  {getPositionLabel(activeAuctionPlayer.position, lang)}
+                </span>
+
+                <h3 className="font-display text-3xl sm:text-5xl font-extrabold text-white leading-tight break-words max-w-full">
+                  {activeAuctionPlayer.full_name}
+                </h3>
+
+                <p className="text-base sm:text-xl font-bold text-blue-200 mt-1.5">
+                  {activeAuctionPlayer.village} •{' '}
+                  {tr(`ವಯಸ್ಸು: ${activeAuctionPlayer.age}`, `Age: ${activeAuctionPlayer.age}`)}
+                </p>
+
+                <div className="mt-5 px-5 py-2.5 rounded-2xl bg-white/8 border border-amber-400/35 text-xs sm:text-sm font-bold text-amber-200">
+                  {getCategoryLabel(
+                    activeAuctionPlayer.category || PLAYER_CATEGORIES[0].value,
+                    lang
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Navigation & Download Controls */}
+            <div className="w-full flex flex-wrap items-center justify-between gap-2.5">
+              <button
+                type="button"
+                disabled={filtered.length <= 1}
+                onClick={() =>
+                  setAuctionIndex((prev) => (prev - 1 + filtered.length) % filtered.length)
+                }
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-sm font-bold text-white cursor-pointer disabled:opacity-40"
+              >
+                <ChevronLeft className="w-4 h-4" />
+                <span>{tr('ಹಿಂದಿನ ಆಟಗಾರ', 'Previous')}</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={downloadingCard}
+                onClick={handleDownloadAuctionCard}
+                className="btn-gold inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-extrabold cursor-pointer disabled:opacity-60"
+              >
+                <Download className="w-4 h-4" />
+                <span>
+                  {downloadingCard
+                    ? tr('ಸಿದ್ಧವಾಗುತ್ತಿದೆ...', 'Preparing...')
+                    : tr('ಕಾರ್ಡ್ ಡೌನ್‌ಲೋಡ್', 'Download Card')}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                disabled={filtered.length <= 1}
+                onClick={() => setAuctionIndex((prev) => (prev + 1) % filtered.length)}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-sm font-bold text-white cursor-pointer disabled:opacity-40"
+              >
+                <span>{tr('ಮುಂದಿನ ಆಟಗಾರ', 'Next')}</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Payment Screenshot Lightbox */}
       {proofPreviewPlayer && (
