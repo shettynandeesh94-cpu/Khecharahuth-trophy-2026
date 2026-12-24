@@ -6,6 +6,9 @@ import Emblem from './Emblem'
 
 function getCountdownState() {
   const now = Date.now()
+  const regOpen = TOURNAMENT.registrationOpenISO
+    ? new Date(TOURNAMENT.registrationOpenISO).getTime()
+    : 0
   const regEnd = new Date(TOURNAMENT.registrationDeadlineISO).getTime()
   const bidTime = new Date(TOURNAMENT.biddingDateISO).getTime()
   const matchTime = new Date(TOURNAMENT.matchDateISO).getTime()
@@ -14,7 +17,11 @@ function getCountdownState() {
   let labelEn = 'Time left until registration closes'
   let target = regEnd
 
-  if (now >= regEnd && now < bidTime) {
+  if (regOpen && now < regOpen) {
+    labelKn = 'ರಿಜಿಸ್ಟ್ರೇಷನ್ ಪ್ರಾರಂಭವಾಗಲು ಉಳಿದ ಸಮಯ'
+    labelEn = 'Registration opens in'
+    target = regOpen
+  } else if (now >= regEnd && now < bidTime) {
     labelKn = 'ಆಟಗಾರರ ಬಿಡ್ಡಿಂಗ್ ಆರಂಭವಾಗಲು ಉಳಿದ ಸಮಯ'
     labelEn = 'Time left until player bidding'
     target = bidTime

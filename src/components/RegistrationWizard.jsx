@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import {
   User,
   Volleyball,
@@ -18,6 +18,8 @@ import {
   Sparkles,
   Trash2,
   RefreshCw,
+  Clock,
+  Lock,
 } from 'lucide-react'
 import {
   TOURNAMENT,
@@ -67,6 +69,24 @@ export default function RegistrationWizard({ onSuccess }) {
   const [processingPhoto, setProcessingPhoto] = useState(false)
   const [processingProof, setProcessingProof] = useState(false)
   const [downloadingPass, setDownloadingPass] = useState(false)
+  const [nowMs, setNowMs] = useState(() => Date.now())
+
+  const openTimeMs = TOURNAMENT.registrationOpenISO
+    ? new Date(TOURNAMENT.registrationOpenISO).getTime()
+    : 0
+  const isBeforeOpen = openTimeMs > 0 && nowMs < openTimeMs
+
+  useEffect(() => {
+    if (!openTimeMs || Date.now() >= openTimeMs) return
+    const timer = setInterval(() => {
+      const current = Date.now()
+      setNowMs(current)
+      if (current >= openTimeMs) {
+        clearInterval(timer)
+      }
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [openTimeMs])
 
   const photoInputRef = useRef(null)
   const proofInputRef = useRef(null)
@@ -307,6 +327,83 @@ export default function RegistrationWizard({ onSuccess }) {
     category: form.category,
     age: form.age || '--',
     photo_url: form.photoDataUrl,
+  }
+
+  // Locked countdown gate before scheduled opening time (auto-unlocks live without refresh!)
+  if (isBeforeOpen) {
+    const diff = Math.max(0, openTimeMs - nowMs)
+    const hours = Math.floor(diff / (1000 * 60 * 60))
+    const minutes = Math.floor((diff / (1000 * 60)) % 60)
+    const seconds = Math.floor((diff / 1000) % 60)
+    const pad = (n) => String(n).padStart(2, '0')
+
+    return (
+      <section id="register" className="py-16 sm:py-24 relative scroll-mt-16">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="glass-gold rounded-3xl p-7 sm:p-12 text-center animate-slide-up">
+            <div className="w-20 h-20 rounded-2xl bg-amber-400/20 border-2 border-amber-400/60 flex items-center justify-center mx-auto mb-5 shadow-[0_0_40px_rgba(245,158,11,0.3)]">
+              <Lock className="w-10 h-10 text-amber-300" />
+            </div>
+
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 text-xs font-bold mb-3">
+              <Clock className="w-3.5 h-3.5" />
+              <span>{tr('ಶೀಘ್ರದಲ್ಲೇ ಪ್ರಾರಂಭ', 'Opening Soon')}</span>
+            </span>
+
+            <h2 className="font-display text-3xl sm:text-5xl font-extrabold text-white mb-2">
+              {tr('ರಿಜಿಸ್ಟ್ರೇಷನ್ ', 'Registration ')}
+              <span className="text-gold-gradient">{tr('ಶೀಘ್ರದಲ್ಲಿ ತೆರೆಯುತ್ತದೆ', 'Opens Shortly')}</span>
+            </h2>
+
+            <p className="text-sm sm:text-base text-slate-300 max-w-xl mx-auto mb-7">
+              {tr(
+                `ಆನ್‌ಲೈನ್ ನೋಂದಣಿಯು ನಿಖರವಾಗಿ ${TOURNAMENT.registrationOpenText} ಕ್ಕೆ ತಾನಾಗಿಯೇ ತೆರೆಯುತ್ತದೆ.`,
+                `Online registration will automatically open at exactly ${TOURNAMENT.registrationOpenTextEn}.`
+              )}
+            </p>
+
+            <div className="grid grid-cols-3 gap-3 sm:gap-5 max-w-md mx-auto mb-7">
+              {[
+                { val: pad(hours), kn: 'ಗಂಟೆ', en: 'Hours' },
+                { val: pad(minutes), kn: 'ನಿಮಿಷ', en: 'Minutes' },
+                { val: pad(seconds), kn: 'ಸೆಕೆಂಡ್', en: 'Seconds' },
+              ].map((item) => (
+                <div
+                  key={item.en}
+                  className="rounded-2xl bg-[#040d28]/90 border border-amber-400/35 py-4 px-2"
+                >
+                  <div className="font-display text-4xl sm:text-5xl font-extrabold text-amber-300 tabular-nums leading-none">
+                    {item.val}
+                  </div>
+                  <div className="mt-1.5 text-xs font-bold text-slate-300">
+                    {tr(item.kn, item.en)}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="inline-flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 px-5 py-3 rounded-2xl bg-blue-950/60 border border-blue-400/25 text-xs sm:text-sm font-semibold text-blue-200">
+              <span>
+                {tr('ಫೀಜ್:', 'Fee:')}{' '}
+                <strong className="text-amber-300">{TOURNAMENT.feeDisplay}</strong>
+              </span>
+              <span className="opacity-40">•</span>
+              <span>
+                {tr('ಕೊನೆಯ ದಿನಾಂಕ:', 'Deadline:')}{' '}
+                <strong className="text-white">{TOURNAMENT.registrationDeadlineText}</strong>
+              </span>
+            </div>
+
+            <p className="mt-5 text-xs text-emerald-300 font-semibold">
+              {tr(
+                'ಈ ಪುಟವನ್ನು ರಿಫ್ರೆಶ್ ಮಾಡುವ ಅಗತ್ಯವಿಲ್ಲ — ಸಮಯವಾದ ತಕ್ಷಣ ಫಾರಂ ತಾನಾಗಿಯೇ ತೆರೆಯುತ್ತದೆ!',
+                'No need to refresh — the registration form unlocks automatically at the exact second!'
+              )}
+            </p>
+          </div>
+        </div>
+      </section>
+    )
   }
 
   // Registration confirmation screen

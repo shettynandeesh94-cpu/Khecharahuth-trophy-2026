@@ -21,6 +21,10 @@ export const TOURNAMENT = {
   feeDisplay: '₹100/-',
 
   // ದಿನಾಂಕಗಳು (ISO format - IST +05:30)
+  registrationOpenISO: '2026-12-25T01:52:00+05:30',
+  registrationOpenText: '25-12-2026 • ಬೆಳಿಗ್ಗೆ 1:52',
+  registrationOpenTextEn: '25-12-2026 • 1:52 AM',
+
   registrationDeadlineISO: '2027-01-10T23:59:59+05:30',
   registrationDeadlineText: '10-01-2027',
 
