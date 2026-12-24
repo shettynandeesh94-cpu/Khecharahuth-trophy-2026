@@ -278,3 +278,54 @@ export async function deletePlayerRecord(playerId) {
   writeLocalPlayers(list)
   return true
 }
+
+/**
+ * ಸುರಕ್ಷಿತ Soft-Delete: ಆಟಗಾರರನ್ನು ಡೇಟಾಬೇಸ್‌ನಿಂದ ಶಾಶ್ವತವಾಗಿ ಅಳಿಸದೆ
+ * ಕಾರಣ ಮತ್ತು ದಿನಾಂಕದೊಂದಿಗೆ "ಅಳಿಸಿದ ಆಟಗಾರರು" ಪಟ್ಟಿಯಲ್ಲಿ ಬ್ಯಾಕಪ್ ಇಡುತ್ತದೆ.
+ */
+export async function softDeletePlayer(playerId, reason = '') {
+  const payload = {
+    status: 'deleted',
+    deleted_at: new Date().toISOString(),
+    deleted_reason: String(reason || '').trim(),
+  }
+  if (isSupabaseConfigured && supabase) {
+    const { data, error } = await supabase
+      .from('players')
+      .update(payload)
+      .eq('id', playerId)
+      .select()
+      .single()
+    if (error) throw error
+    return data
+  }
+  const list = readLocalPlayers()
+  const updated = list.map((p) => (p.id === playerId ? { ...p, ...payload } : p))
+  writeLocalPlayers(updated)
+  return updated.find((p) => p.id === playerId)
+}
+
+/**
+ * ತಪ್ಪಾಗಿ ಅಳಿಸಿದ ಆಟಗಾರರನ್ನು ಮತ್ತೆ ನೋಂದಣಿ ಪಟ್ಟಿಗೆ ಮರುಸ್ಥಾಪಿಸಲು (Restore)
+ */
+export async function restorePlayerRecord(playerId) {
+  const payload = {
+    status: 'pending',
+    deleted_at: null,
+    deleted_reason: '',
+  }
+  if (isSupabaseConfigured && supabase) {
+    const { data, error } = await supabase
+      .from('players')
+      .update(payload)
+      .eq('id', playerId)
+      .select()
+      .single()
+    if (error) throw error
+    return data
+  }
+  const list = readLocalPlayers()
+  const updated = list.map((p) => (p.id === playerId ? { ...p, ...payload } : p))
+  writeLocalPlayers(updated)
+  return updated.find((p) => p.id === playerId)
+}

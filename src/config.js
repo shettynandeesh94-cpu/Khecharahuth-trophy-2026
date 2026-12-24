@@ -245,6 +245,11 @@ export const STATUS_META = {
     labelEn: 'Refunded',
     className: 'bg-sky-500/15 text-sky-300 border-sky-400/35',
   },
+  deleted: {
+    label: 'ಅಳಿಸಲಾಗಿದೆ',
+    labelEn: 'Deleted',
+    className: 'bg-slate-500/20 text-slate-300 border-slate-400/40',
+  },
 }
 
 // Helper getters for displaying canonical stored Kannada DB values in either language

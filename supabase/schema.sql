@@ -25,15 +25,19 @@ create table if not exists public.players (
   photo_url text default '',
   utr_number text not null,
   payment_screenshot_url text default '',
-  status text not null default 'pending' check (status in ('pending', 'approved', 'rejected', 'refunded')),
+  status text not null default 'pending' check (status in ('pending', 'approved', 'rejected', 'refunded', 'deleted')),
+  deleted_at timestamptz,
+  deleted_reason text default '',
   accepted_rules boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
 
--- ಒಂದೇ UTR ಸಂಖ್ಯೆ ಎರಡು ಬಾರಿ ನಮೂದಾಗದಂತೆ ತಡೆಯಲು
+-- ಒಂದೇ UTR ಸಂಖ್ಯೆ ಎರಡು ಬಾರಿ ನಮೂದಾಗದಂತೆ ತಡೆಯಲು (ಅಳಿಸಿದ ಆಟಗಾರರನ್ನು ಬಿಟ್ಟು)
+drop index if exists public.players_utr_unique_idx;
 create unique index if not exists players_utr_unique_idx
-  on public.players (lower(trim(utr_number)));
+  on public.players (lower(trim(utr_number)))
+  where status <> 'deleted';
 
 -- ವೇಗದ ಹುಡುಕಾಟಕ್ಕಾಗಿ index
 create index if not exists players_status_idx on public.players (status);
