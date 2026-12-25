@@ -364,6 +364,15 @@ export default function AdminPanel({ open, onClose, onPlayersChanged }) {
                 )}
                 <button
                   type="button"
+                  onClick={() => window.open('/publicity-poster.html', '_blank', 'noopener,noreferrer')}
+                  title={tr('QR ಪ್ರಚಾರ ಪೋಸ್ಟರ್ ತೆರೆಯಿರಿ', 'Open QR Publicity Poster')}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-400/18 hover:bg-amber-400/30 border border-amber-400/45 text-xs font-bold text-amber-200 cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">{tr('QR ಪೋಸ್ಟರ್', 'QR Poster')}</span>
+                </button>
+                <button
+                  type="button"
                   onClick={handleLogout}
                   className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/8 hover:bg-white/15 text-xs font-bold text-slate-200 cursor-pointer"
                 >

@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="kn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ಖೇಚರಾಹುತ ಟ್ರೋಫಿ 2027 — Publicity QR Poster</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Baloo+Tamma+2:wght@600;700;800&family=Noto+Sans+Kannada:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --navy-deep: #03091d;
+        --navy-mid: #0a205c;
+        --navy-bright: #1a45ad;
+        --gold-1: #fef08a;
+        --gold-2: #facc15;
+        --gold-3: #f59e0b;
+        --gold-4: #b45309;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        min-height: 100vh;
+        background: #020617;
+        color: #f8fafc;
+        font-family: "Noto Sans Kannada", system-ui, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 20px 14px 48px;
+      }
+
+      .toolbar {
+        width: 100%;
+        max-width: 780px;
+        background: rgba(15, 23, 42, 0.92);
+        border: 1px solid rgba(250, 204, 21, 0.35);
+        border-radius: 18px;
+        padding: 12px 16px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 22px;
+        backdrop-filter: blur(12px);
+      }
+
+      .btn {
+        border: 0;
+        border-radius: 12px;
+        padding: 10px 16px;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: transform 0.15s ease, filter 0.15s ease;
+      }
+
+      .btn:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.06);
+      }
+
+      .btn-gold {
+        background: linear-gradient(135deg, #fde047, #f59e0b);
+        color: #04102b;
+      }
+
+      .btn-outline {
+        background: rgba(255, 255, 255, 0.08);
+        color: #f8fafc;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+      }
+
+      .btn-active {
+        background: #facc15;
+        color: #04102b;
+      }
+
+      .poster-wrap {
+        width: 100%;
+        max-width: 720px;
+        box-shadow: 0 30px 90px rgba(0, 0, 0, 0.75);
+        border-radius: 20px;
+        overflow: hidden;
+        border: 2px solid rgba(250, 204, 21, 0.55);
+      }
+
+      #posterCanvas {
+        display: block;
+        width: 100%;
+        height: auto;
+        background: #03091d;
+      }
+
+      .note {
+        margin-top: 14px;
+        font-size: 12px;
+        color: #94a3b8;
+        text-align: center;
+      }
+
+      @media print {
+        body {
+          background: #fff;
+          padding: 0;
+        }
+        .toolbar,
+        .note {
+          display: none !important;
+        }
+        .poster-wrap {
+          max-width: 100%;
+          border: none;
+          box-shadow: none;
+          border-radius: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="toolbar">
+      <button id="langKn" class="btn btn-active" type="button">ಕನ್ನಡ</button>
+      <button id="langEn" class="btn btn-outline" type="button">English</button>
+      <button id="downloadPosterBtn" class="btn btn-gold" type="button">
+        ⬇ Download Poster PNG
+      </button>
+      <a class="btn btn-outline" href="/assets/registration-qr.png" download="khecharahuta-2027-qr.png">
+        QR PNG
+      </a>
+      <a class="btn btn-outline" href="/assets/registration-qr.svg" download="khecharahuta-2027-qr.svg">
+        QR SVG (Print)
+      </a>
+      <button class="btn btn-outline" type="button" onclick="window.print()">
+        🖨 Print
+      </button>
+      <a class="btn btn-outline" href="/">← Website</a>
+    </div>
+
+    <div class="poster-wrap">
+      <canvas id="posterCanvas" width="1080" height="1520"></canvas>
+    </div>
+
+    <p class="note">
+      High-resolution 1080×1520 PNG — ready for WhatsApp status, Instagram, sharing &amp; printing.
+      QR points directly to <strong>https://khecharahuth-trophy-2026.vercel.app/</strong>
+    </p>
+
+    <script>
+      const SITE_URL = 'https://khecharahuth-trophy-2026.vercel.app/';
+      const QR_SRC = '/assets/registration-qr.png';
+      let currentLang = 'kn';
+      let qrImage = null;
+
+      const TEXT = {
+        kn: {
+          blessing: '॥ಶ್ರೀ ಮಹಾಗಣಪತಿ ಖೇಚರಾಹುತ ಪ್ರಸನ್ನ॥',
+          organizer: 'ಬಿಲ್ಲಾಡಿ ಫ್ರೆಂಡ್ಸ್ ಬಿಲ್ಲಾಡಿ',
+          auspices: 'ಇವರ ಆಶ್ರಯದಲ್ಲಿ',
+          subtitle: 'ಹೊನಲು ಬೆಳಕಿನ ಲೀಗ್ ಮಾದರಿಯ ವಾಲಿಬಾಲ್ ಪಂದ್ಯಾಟ',
+          title: 'ಖೇಚರಾಹುತ ಟ್ರೋಫಿ',
+          year: '2027',
+          scanBadge: 'ಆನ್‌ಲೈನ್ ರಿಜಿಸ್ಟ್ರೇಷನ್‌ಗಾಗಿ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ',
+          scanSub: 'ನಿಮ್ಮ ಮೊಬೈಲ್ ಕ್ಯಾಮೆರಾ / Google Lens ನಿಂದ QR ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ',
+          dateLabel: 'ಪಂದ್ಯಾಟದ ದಿನಾಂಕ',
+          dateValue: 'ಜನವರಿ 16, ಶನಿವಾರ • ಸಂಜೆ 8:30ಕ್ಕೆ',
+          venueLabel: 'ಸ್ಥಳ',
+          venueValue: 'ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಜಾನುವಾರುಕಟ್ಟೆ',
+          deadlineLabel: 'ರಿಜಿಸ್ಟ್ರೇಷನ್ ಕೊನೆಯ ದಿನಾಂಕ',
+          deadlineValue: '05-01-2027',
+          bidLabel: 'ಬಿಡ್ಡಿಂಗ್ ದಿನಾಂಕ',
+          bidValue: '11-01-2027 (ಸಂಜೆ 5:00)',
+          feeBanner: 'ರಿಜಿಸ್ಟ್ರೇಷನ್ ಫೀಜ್: ₹100/-  •  ಹರಾಜಾಗದ ಆಟಗಾರರಿಗೆ ಹಣ ಮರುಪಾವತಿ',
+          footer: 'ಮಾಹಿತಿಗಾಗಿ: ವಿಲಾಸ್ - 9743321614   •   ಅನುಷ್ - 8971815994   •   ನಿತಿನ್ - 9611176587',
+        },
+        en: {
+          blessing: '|| Sri Mahaganapathi Khecharahuta Prasanna ||',
+          organizer: 'Billadi Friends Billadi',
+          auspices: 'Hosted by',
+          subtitle: 'Floodlight League-Style Volleyball Tournament',
+          title: 'Khecharahuta Trophy',
+          year: '2027',
+          scanBadge: 'SCAN QR CODE TO REGISTER ONLINE',
+          scanSub: 'Scan with your Phone Camera or Google Lens',
+          dateLabel: 'Match Date & Time',
+          dateValue: '16 January 2027, Saturday • 8:30 PM',
+          venueLabel: 'Venue',
+          venueValue: 'Higher Primary School, Januvarukatte',
+          deadlineLabel: 'Registration Deadline',
+          deadlineValue: '05-01-2027',
+          bidLabel: 'Player Bidding Date',
+          bidValue: '11-01-2027 (5:00 PM)',
+          feeBanner: 'Entry Fee: ₹100/-  •  Full Refund for Unsold Players in Bidding',
+          footer: 'Contact: Vilas - 9743321614   •   Anush - 8971815994   •   Nithin - 9611176587',
+        },
+      };
+
+      async function drawPoster() {
+        await document.fonts.ready;
+        const canvas = document.getElementById('posterCanvas');
+        const ctx = canvas.getContext('2d');
+        const t = TEXT[currentLang];
+        const W = 1080;
+        const H = 1520;
+
+        // Stadium night gradient background
+        const bg = ctx.createRadialGradient(540, 260, 80, 540, 760, 1180);
+        bg.addColorStop(0, '#1e429f');
+        bg.addColorStop(0.42, '#0a1f58');
+        bg.addColorStop(1, '#03081a');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Angled floodlight rays
+        ctx.save();
+        ctx.fillStyle = 'rgba(147, 197, 253, 0.11)';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(340, 0);
+        ctx.lineTo(660, 920);
+        ctx.lineTo(80, 920);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(W, 0);
+        ctx.lineTo(W - 340, 0);
+        ctx.lineTo(W - 660, 920);
+        ctx.lineTo(W - 80, 920);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Floodlight lamp glows top corners
+        const drawGlow = (x, y) => {
+          const g = ctx.createRadialGradient(x, y, 8, x, y, 160);
+          g.addColorStop(0, 'rgba(255,255,255,0.65)');
+          g.addColorStop(0.35, 'rgba(147,197,253,0.35)');
+          g.addColorStop(1, 'rgba(59,130,246,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(x, y, 160, 0, Math.PI * 2);
+          ctx.fill();
+        };
+        drawGlow(90, 90);
+        drawGlow(990, 90);
+
+        // Gold metallic gradients
+        const gold = ctx.createLinearGradient(0, 0, W, 0);
+        gold.addColorStop(0, '#b45309');
+        gold.addColorStop(0.5, '#fef08a');
+        gold.addColorStop(1, '#b45309');
+
+        const goldVert = ctx.createLinearGradient(0, 180, 0, 340);
+        goldVert.addColorStop(0, '#fef9c3');
+        goldVert.addColorStop(0.5, '#facc15');
+        goldVert.addColorStop(1, '#d97706');
+
+        // Outer frame
+        ctx.fillStyle = gold;
+        ctx.fillRect(0, 0, W, 16);
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
+        ctx.lineWidth = 3.5;
+        ctx.strokeRect(28, 34, W - 56, H - 134);
+
+        ctx.textAlign = 'center';
+
+        // Blessing line
+        ctx.fillStyle = '#fde68a';
+        ctx.font = '600 24px "Noto Sans Kannada", sans-serif';
+        ctx.fillText(t.blessing, 540, 82);
+
+        // Organizer pill
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.16)';
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.72)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(240, 102, 600, 56, 28);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#fef08a';
+        ctx.font = '800 29px "Noto Sans Kannada", sans-serif';
+        ctx.fillText(t.organizer, 540, 140);
+
+        // Auspices & subtitle
+        ctx.fillStyle = '#bfdbfe';
+        ctx.font = '600 20px "Noto Sans Kannada", sans-serif';
+        ctx.fillText(t.auspices, 540, 188);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 27px "Noto Sans Kannada", sans-serif';
+        ctx.fillText(t.subtitle, 540, 226);
+
+        // Tournament Name (big metallic gold)
+        ctx.save();
+        ctx.shadowColor = 'rgba(245, 158, 11, 0.45)';
+        ctx.shadowBlur = 24;
+        ctx.fillStyle = goldVert;
+        ctx.font =
+          currentLang === 'en'
+            ? '800 76px "Baloo Tamma 2", "Noto Sans Kannada", sans-serif'
+            : '800 92px "Baloo Tamma 2", "Noto Sans Kannada", sans-serif';
+        ctx.fillText(t.title, 540, 326);
+        ctx.restore();
+
+        // 2027 pill badge
+        ctx.fillStyle = '#041236';
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(410, 346, 260, 54, 27);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 34px system-ui, sans-serif';
+        ctx.fillText(t.year, 540, 385);
+
+        // Scan Badge above QR
+        const badgeGrad = ctx.createLinearGradient(150, 424, 930, 424);
+        badgeGrad.addColorStop(0, '#f59e0b');
+        badgeGrad.addColorStop(0.5, '#fde047');
+        badgeGrad.addColorStop(1, '#f59e0b');
+        ctx.fillStyle = badgeGrad;
+        ctx.beginPath();
+        ctx.roundRect(140, 430, 800, 64, 18);
+        ctx.fill();
+        ctx.fillStyle = '#04102b';
+        ctx.font =
+          currentLang === 'en'
+            ? '900 30px system-ui, sans-serif'
+            : '800 32px "Noto Sans Kannada", sans-serif';
+        ctx.fillText(t.scanBadge, 540, 473);
+
+        // MASSIVE CRISP WHITE QR CARD
+        const qrCardSize = 570;
+        const qrCardX = (W - qrCardSize) / 2;
+        const qrCardY = 516;
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(250, 204, 21, 0.35)';
+        ctx.shadowBlur = 45;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.roundRect(qrCardX, qrCardY, qrCardSize, qrCardSize, 36);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.roundRect(qrCardX, qrCardY, qrCardSize, qrCardSize, 36);
+        ctx.stroke();
+
+        // Draw crisp real QR code inside white card
+        if (qrImage) {
+          const pad = 26;
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(
+            qrImage,
+            qrCardX + pad,
+            qrCardY + pad,
+            qrCardSize - pad * 2,
+            qrCardSize - pad * 2
+          );
+          ctx.imageSmoothingEnabled = true;
+        }
+
+        // URL Pill below QR
+        ctx.fillStyle = 'rgba(15, 34, 82, 0.9)';
+        ctx.strokeStyle = 'rgba(147, 197, 253, 0.45)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(140, 1106, 800, 48, 24);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#fef08a';
+        ctx.font = '700 22px system-ui, sans-serif';
+        ctx.fillText(SITE_URL, 540, 1138);
+
+        ctx.fillStyle = '#bfdbfe';
+        ctx.font = '600 20px "Noto Sans Kannada", sans-serif';
+        ctx.fillText(t.scanSub, 540, 1184);
+
+        // Info Grid (4 crisp boxes)
+        const drawInfoBox = (label, value, x, y, w, h, highlight) => {
+          ctx.fillStyle = highlight ? 'rgba(250, 204, 21, 0.14)' : 'rgba(255, 255, 255, 0.08)';
+          ctx.strokeStyle = highlight ? 'rgba(250, 204, 21, 0.6)' : 'rgba(147, 197, 253, 0.3)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(x, y, w, h, 16);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = highlight ? '#fde047' : '#93c5fd';
+          ctx.font = '600 18px "Noto Sans Kannada", sans-serif';
+          ctx.fillText(label, x + w / 2, y + 30);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = highlight
+            ? '800 26px "Noto Sans Kannada", sans-serif'
+            : '700 22px "Noto Sans Kannada", sans-serif';
+          ctx.fillText(value, x + w / 2, y + 66);
+        };
+
+        drawInfoBox(t.dateLabel, t.dateValue, 60, 1210, 470, 86, false);
+        drawInfoBox(t.venueLabel, t.venueValue, 550, 1210, 470, 86, false);
+        drawInfoBox(t.deadlineLabel, t.deadlineValue, 60, 1308, 470, 86, true);
+        drawInfoBox(t.bidLabel, t.bidValue, 550, 1308, 470, 86, false);
+
+        // Fee banner
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.16)';
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(60, 1408, 960, 38, 12);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#a7f3d0';
+        ctx.font = '700 19px "Noto Sans Kannada", sans-serif';
+        ctx.fillText(t.feeBanner, 540, 1434);
+
+        // Solid gold bottom contact strip (just like the original poster!)
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(0, 1456, W, 64);
+        ctx.fillStyle = '#04102b';
+        ctx.font = '800 24px "Noto Sans Kannada", sans-serif';
+        ctx.fillText(t.footer, 540, 1498);
+      }
+
+      function init() {
+        qrImage = new Image();
+        qrImage.onload = () => drawPoster();
+        qrImage.src = QR_SRC;
+
+        const knBtn = document.getElementById('langKn');
+        const enBtn = document.getElementById('langEn');
+
+        knBtn.addEventListener('click', () => {
+          currentLang = 'kn';
+          knBtn.className = 'btn btn-active';
+          enBtn.className = 'btn btn-outline';
+          drawPoster();
+        });
+
+        enBtn.addEventListener('click', () => {
+          currentLang = 'en';
+          enBtn.className = 'btn btn-active';
+          knBtn.className = 'btn btn-outline';
+          drawPoster();
+        });
+
+        document.getElementById('downloadPosterBtn').addEventListener('click', () => {
+          const canvas = document.getElementById('posterCanvas');
+          const link = document.createElement('a');
+          link.download = `khecharahuta-trophy-2027-publicity-poster-${currentLang}.png`;
+          link.href = canvas.toDataURL('image/png');
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        });
+      }
+
+      init();
+    </script>
+  </body>
+</html>
