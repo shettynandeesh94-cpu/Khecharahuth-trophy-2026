@@ -25,8 +25,8 @@ export const TOURNAMENT = {
   registrationOpenText: '25-12-2026 • ಬೆಳಿಗ್ಗೆ 1:52',
   registrationOpenTextEn: '25-12-2026 • 1:52 AM',
 
-  registrationDeadlineISO: '2027-01-10T23:59:59+05:30',
-  registrationDeadlineText: '10-01-2027',
+  registrationDeadlineISO: '2027-01-05T23:59:59+05:30',
+  registrationDeadlineText: '05-01-2027',
 
   biddingDateISO: '2027-01-11T17:00:00+05:30',
   biddingDateText: '11-01-2027',
@@ -166,8 +166,8 @@ export const RULES = [
     id: 6,
     title: 'ರಿಜಿಸ್ಟ್ರೇಷನ್ ಕೊನೆಯ ದಿನಾಂಕ',
     titleEn: 'Registration Deadline',
-    text: 'ರಿಜಿಸ್ಟ್ರೇಷನ್ ಕೊನೆಯ ದಿನಾಂಕ: 10-01-2027.',
-    textEn: 'Last date to register: 10-01-2027.',
+    text: 'ರಿಜಿಸ್ಟ್ರೇಷನ್ ಕೊನೆಯ ದಿನಾಂಕ: 05-01-2027.',
+    textEn: 'Last date to register: 05-01-2027.',
     icon: 'calendar',
   },
   {
