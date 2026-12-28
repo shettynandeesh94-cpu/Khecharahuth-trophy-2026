@@ -66,6 +66,7 @@ export default function RegistrationWizard({ onSuccess }) {
   const [submitError, setSubmitError] = useState('')
   const [createdPlayer, setCreatedPlayer] = useState(null)
   const [copiedUpi, setCopiedUpi] = useState(false)
+  const [copiedPhone, setCopiedPhone] = useState(false)
   const [qrSavedHint, setQrSavedHint] = useState(false)
   const [sharingQr, setSharingQr] = useState(false)
   const [processingPhoto, setProcessingPhoto] = useState(false)
@@ -272,6 +273,28 @@ export default function RegistrationWizard({ onSuccess }) {
         setTimeout(() => setCopiedUpi(false), 3000)
       } catch {
         setCopiedUpi(false)
+      }
+    }
+  }
+
+  const copyPhoneNumber = async () => {
+    const num = '9743321614'
+    try {
+      await navigator.clipboard.writeText(num)
+      setCopiedPhone(true)
+      setTimeout(() => setCopiedPhone(false), 3000)
+    } catch {
+      try {
+        const el = document.createElement('textarea')
+        el.value = num
+        document.body.appendChild(el)
+        el.select()
+        document.execCommand('copy')
+        document.body.removeChild(el)
+        setCopiedPhone(true)
+        setTimeout(() => setCopiedPhone(false), 3000)
+      } catch {
+        setCopiedPhone(false)
       }
     }
   }
@@ -1031,27 +1054,59 @@ export default function RegistrationWizard({ onSuccess }) {
                       </p>
 
                       {TOURNAMENT.paymentUpiId && (
-                        <div className="flex items-center justify-center sm:justify-start gap-2 pt-0.5">
-                          <code className="px-3 py-1.5 rounded-lg bg-slate-950/80 border border-white/15 text-xs text-amber-200 font-bold select-all">
-                            {TOURNAMENT.paymentUpiId}
-                          </code>
-                          <button
-                            type="button"
-                            onClick={copyUpiId}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-white cursor-pointer"
-                          >
-                            {copiedUpi ? (
-                              <>
-                                <Check className="w-3.5 h-3.5 text-emerald-400" />
-                                <span>{tr('ಕಾಪಿ ಆಯಿತು', 'Copied')}</span>
-                              </>
-                            ) : (
-                              <>
-                                <Copy className="w-3.5 h-3.5" />
-                                <span>{tr('ಕಾಪಿ', 'Copy')}</span>
-                              </>
-                            )}
-                          </button>
+                        <div className="space-y-2 pt-0.5">
+                          <div className="flex items-center justify-center sm:justify-start gap-2">
+                            <code className="px-3 py-1.5 rounded-lg bg-slate-950/80 border border-white/15 text-xs text-amber-200 font-bold select-all">
+                              {TOURNAMENT.paymentUpiId}
+                            </code>
+                            <button
+                              type="button"
+                              onClick={copyUpiId}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-white cursor-pointer"
+                            >
+                              {copiedUpi ? (
+                                <>
+                                  <Check className="w-3.5 h-3.5 text-emerald-400" />
+                                  <span>{tr('ಕಾಪಿ ಆಯಿತು', 'Copied')}</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Copy className="w-3.5 h-3.5" />
+                                  <span>{tr('ಕಾಪಿ', 'Copy')}</span>
+                                </>
+                              )}
+                            </button>
+                          </div>
+
+                          {/* Alternative: pay directly to phone number 9743321614 (Vilas) */}
+                          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 text-xs">
+                            <span className="text-slate-300 font-semibold">
+                              {tr('ಅಥವಾ ಫೋನ್ ನಂಬರ್:', 'Or pay to number:')}
+                            </span>
+                            <code className="px-3 py-1.5 rounded-lg bg-slate-950/80 border border-emerald-400/35 text-xs text-emerald-300 font-black tracking-wide select-all">
+                              9743321614
+                            </code>
+                            <span className="text-slate-200 font-bold">
+                              ({tr('ವಿಲಾಸ್', 'Vilas')})
+                            </span>
+                            <button
+                              type="button"
+                              onClick={copyPhoneNumber}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-white cursor-pointer"
+                            >
+                              {copiedPhone ? (
+                                <>
+                                  <Check className="w-3.5 h-3.5 text-emerald-400" />
+                                  <span>{tr('ಕಾಪಿ ಆಯಿತು', 'Copied')}</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Copy className="w-3.5 h-3.5" />
+                                  <span>{tr('ಕಾಪಿ', 'Copy')}</span>
+                                </>
+                              )}
+                            </button>
+                          </div>
                         </div>
                       )}
 
