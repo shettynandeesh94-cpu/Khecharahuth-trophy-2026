@@ -66,6 +66,8 @@ export default function RegistrationWizard({ onSuccess }) {
   const [submitError, setSubmitError] = useState('')
   const [createdPlayer, setCreatedPlayer] = useState(null)
   const [copiedUpi, setCopiedUpi] = useState(false)
+  const [qrSavedHint, setQrSavedHint] = useState(false)
+  const [sharingQr, setSharingQr] = useState(false)
   const [processingPhoto, setProcessingPhoto] = useState(false)
   const [processingProof, setProcessingProof] = useState(false)
   const [downloadingPass, setDownloadingPass] = useState(false)
@@ -256,18 +258,70 @@ export default function RegistrationWizard({ onSuccess }) {
     try {
       await navigator.clipboard.writeText(TOURNAMENT.paymentUpiId)
       setCopiedUpi(true)
-      setTimeout(() => setCopiedUpi(false), 2500)
+      setTimeout(() => setCopiedUpi(false), 3000)
     } catch {
-      setCopiedUpi(false)
+      // Fallback for older mobile webviews
+      try {
+        const el = document.createElement('textarea')
+        el.value = TOURNAMENT.paymentUpiId
+        document.body.appendChild(el)
+        el.select()
+        document.execCommand('copy')
+        document.body.removeChild(el)
+        setCopiedUpi(true)
+        setTimeout(() => setCopiedUpi(false), 3000)
+      } catch {
+        setCopiedUpi(false)
+      }
     }
   }
 
+  // Trigger native download (and show clear gallery-scan guidance)
+  const triggerQrDownload = () => {
+    const link = document.createElement('a')
+    link.href = TOURNAMENT.paymentQrImage
+    link.download = 'khecharahuta-2027-payment-qr.png'
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    setQrSavedHint(true)
+  }
+
+  // Mobile-friendly 1-tap Share/Save QR directly into PhonePe/GPay/Gallery (with safe download fallback)
+  const handleSaveOrShareQr = async () => {
+    setSharingQr(true)
+    try {
+      if (navigator.share && navigator.canShare) {
+        const res = await fetch(TOURNAMENT.paymentQrImage)
+        const blob = await res.blob()
+        const file = new File([blob], 'khecharahuta-2027-payment-qr.png', {
+          type: blob.type || 'image/png',
+        })
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: `${TOURNAMENT.titleEn} ${TOURNAMENT.year} — Payment QR`,
+          })
+          setQrSavedHint(true)
+          return
+        }
+      }
+      triggerQrDownload()
+    } catch (err) {
+      // Ignore user cancelling share sheet; fallback on real errors
+      if (err?.name !== 'AbortError') {
+        triggerQrDownload()
+      }
+    } finally {
+      setSharingQr(false)
+    }
+  }
+
+  // Minimal P2P-safe UPI intent link (NO pre-filled &am= or &tn=, which triggers NPCI merchant blocks!)
   const upiDeepLink = TOURNAMENT.paymentUpiId
     ? `upi://pay?pa=${encodeURIComponent(TOURNAMENT.paymentUpiId)}&pn=${encodeURIComponent(
         TOURNAMENT.paymentPayeeName
-      )}&am=${TOURNAMENT.feeAmount}&cu=INR&tn=${encodeURIComponent(
-        'Khecharahuta Trophy 2027 Registration'
-      )}`
+      )}&cu=INR`
     : ''
 
   const handleDownloadPass = async () => {
@@ -922,15 +976,20 @@ export default function RegistrationWizard({ onSuccess }) {
                   </p>
                 </div>
 
-                {/* Payment QR Box */}
-                <div className="rounded-3xl bg-gradient-to-br from-[#0b1f54] to-[#061130] border border-amber-400/40 p-5 sm:p-6">
+                {/* Payment QR Box — 100% reliable QR + Copy UPI ID flow (avoids NPCI personal-UPI deep-link blocks) */}
+                <div className="rounded-3xl bg-gradient-to-br from-[#0b1f54] to-[#061130] border border-amber-400/40 p-5 sm:p-6 space-y-5">
                   <div className="flex flex-col sm:flex-row items-center gap-6">
-                    <div className="bg-white rounded-2xl p-2.5 shadow-xl shrink-0">
-                      <img
-                        src={TOURNAMENT.paymentQrImage}
-                        alt={tr('ಪಾವತಿ QR ಕೋಡ್', 'Payment QR Code')}
-                        className="w-44 h-auto rounded-xl object-contain"
-                      />
+                    <div className="flex flex-col items-center gap-2 shrink-0">
+                      <div className="bg-white rounded-2xl p-2.5 shadow-xl">
+                        <img
+                          src={TOURNAMENT.paymentQrImage}
+                          alt={tr('ಪಾವತಿ QR ಕೋಡ್', 'Payment QR Code')}
+                          className="w-48 h-auto rounded-xl object-contain"
+                        />
+                      </div>
+                      <span className="text-[11px] font-bold text-amber-200/90">
+                        {tr('ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಅಥವಾ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ', 'Screenshot or Download QR')}
+                      </span>
                     </div>
 
                     <div className="flex-1 text-center sm:text-left space-y-3">
@@ -953,69 +1012,146 @@ export default function RegistrationWizard({ onSuccess }) {
                         </div>
                       </div>
 
-                      {TOURNAMENT.paymentUpiId ? (
-                        <div className="space-y-2">
-                          <div className="flex items-center justify-center sm:justify-start gap-2">
-                            <code className="px-3 py-1.5 rounded-lg bg-slate-950/80 border border-white/15 text-xs sm:text-sm text-amber-200 font-bold">
-                              {TOURNAMENT.paymentUpiId}
-                            </code>
-                            <button
-                              type="button"
-                              onClick={copyUpiId}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-white cursor-pointer"
-                            >
-                              {copiedUpi ? (
-                                <>
-                                  <Check className="w-3.5 h-3.5 text-emerald-400" />
-                                  <span>{tr('ಕಾಪಿ ಆಯಿತು', 'Copied')}</span>
-                                </>
-                              ) : (
-                                <>
-                                  <Copy className="w-3.5 h-3.5" />
-                                  <span>{tr('ಕಾಪಿ', 'Copy')}</span>
-                                </>
-                              )}
-                            </button>
-                          </div>
+                      {/* Primary reliable buttons */}
+                      <div className="flex flex-wrap justify-center sm:justify-start gap-2.5">
+                        <button
+                          type="button"
+                          onClick={handleSaveOrShareQr}
+                          disabled={sharingQr}
+                          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold transition-colors cursor-pointer shadow-lg disabled:opacity-60"
+                        >
+                          <Download className="w-4 h-4" />
+                          <span>
+                            {sharingQr
+                              ? tr('ಸಿದ್ಧವಾಗುತ್ತಿದೆ...', 'Preparing...')
+                              : tr('1. QR ಉಳಿಸಿ / ಹಂಚಿ (Best)', '1. Save / Share QR (Best)')}
+                          </span>
+                        </button>
 
-                          <a
-                            href={upiDeepLink}
-                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold transition-colors"
+                        {TOURNAMENT.paymentUpiId && (
+                          <button
+                            type="button"
+                            onClick={copyUpiId}
+                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-extrabold transition-colors cursor-pointer shadow"
                           >
-                            <Smartphone className="w-4 h-4" />
-                            <span>{tr('UPI ಆಪ್ ಮೂಲಕ ಪಾವತಿಸಿ', 'Pay via UPI App')}</span>
-                          </a>
+                            {copiedUpi ? (
+                              <>
+                                <Check className="w-4 h-4" />
+                                <span>{tr('UPI ID ಕಾಪಿ ಆಯಿತು!', 'UPI ID Copied!')}</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-4 h-4" />
+                                <span>{tr('2. UPI ID ಕಾಪಿ ಮಾಡಿ', '2. Copy UPI ID')}</span>
+                              </>
+                            )}
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Visible UPI ID text */}
+                      {TOURNAMENT.paymentUpiId && (
+                        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                          <code className="px-3 py-1.5 rounded-lg bg-slate-950/80 border border-white/15 text-xs sm:text-sm text-amber-200 font-bold select-all">
+                            {TOURNAMENT.paymentUpiId}
+                          </code>
+                          <button
+                            type="button"
+                            onClick={triggerQrDownload}
+                            className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-300 hover:text-amber-300 cursor-pointer"
+                          >
+                            <Download className="w-3 h-3" />
+                            <span>{tr('ನೇರ ಡೌನ್‌ಲೋಡ್', 'Direct Download')}</span>
+                          </button>
                         </div>
-                      ) : (
-                        <p className="text-xs text-blue-200/90 leading-relaxed">
-                          {tr(
-                            `Google Pay, PhonePe ಅಥವಾ Paytm ನಿಂದ ಈ QR ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ${TOURNAMENT.feeDisplay} ಪಾವತಿಸಿ.`,
-                            `Scan this QR code using Google Pay, PhonePe, or Paytm to pay ${TOURNAMENT.feeDisplay}.`
-                          )}
-                        </p>
                       )}
 
-                      <div className="pt-1">
-                        <a
-                          href={TOURNAMENT.paymentQrImage}
-                          download="billadi-volleyball-payment-qr.png"
-                          className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300 hover:text-amber-200"
-                        >
-                          <Download className="w-3.5 h-3.5" />
-                          <span>{tr('QR ಕೋಡ್ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ', 'Download QR Code')}</span>
-                        </a>
-                      </div>
-
-                      <div className="flex items-start gap-2 rounded-xl bg-emerald-500/12 border border-emerald-400/30 p-3 text-left">
-                        <ShieldCheck className="w-4 h-4 text-emerald-300 shrink-0 mt-0.5" />
-                        <p className="text-xs text-emerald-100 leading-relaxed">
+                      {qrSavedHint && (
+                        <div className="rounded-xl bg-emerald-500/20 border border-emerald-400/50 p-2.5 text-xs text-emerald-100 font-semibold text-left">
                           {tr(
-                            'ಬಿಡ್ಡಿಂಗ್‌ನಲ್ಲಿ ಹರಾಜಾಗದ ಆಟಗಾರರಿಗೆ ₹100/- ಶುಲ್ಕವನ್ನು ಹಿಂತಿರುಗಿಸಲಾಗುವುದು.',
-                            'The ₹100/- entry fee will be refunded if you remain unsold in the auction.'
+                            'ಈಗ ನಿಮ್ಮ PhonePe / Google Pay / Paytm ತೆರೆದು → Scan QR → Gallery ನಿಂದ ಈ QR ಆಯ್ಕೆಮಾಡಿ ₹100 ಪಾವತಿಸಿ!',
+                            'Now open PhonePe / Google Pay / Paytm → Scan QR → Select this QR from Gallery → Pay ₹100!'
                           )}
-                        </p>
-                      </div>
+                        </div>
+                      )}
+
+                      {copiedUpi && (
+                        <div className="rounded-xl bg-amber-400/18 border border-amber-400/50 p-2.5 text-xs text-amber-100 font-semibold text-left">
+                          {tr(
+                            'UPI ID ಕಾಪಿ ಆಗಿದೆ! Google Pay / PhonePe / Paytm ತೆರೆದು → Pay UPI ID → ಪೇಸ್ಟ್ ಮಾಡಿ ₹100 ಪಾವತಿಸಿ.',
+                            'UPI ID copied! Open Google Pay / PhonePe / Paytm → Pay UPI ID → Paste → Pay ₹100.'
+                          )}
+                        </div>
+                      )}
+
+                      {/* Honest P2P-safe fallback link with warning */}
+                      {upiDeepLink && (
+                        <div className="pt-1 space-y-1">
+                          <div className="rounded-xl bg-amber-500/12 border border-amber-400/35 px-3 py-2 text-[11px] text-amber-100/95 leading-relaxed text-left">
+                            <strong>{tr('ಸೂಚನೆ:', 'Important:')}</strong>{' '}
+                            {tr(
+                              'Google Pay / PhonePe ಭದ್ರತಾ ನಿಯಮಗಳಿಂದ ವೆಬ್‌ಸೈಟ್ ನೇರ ಬಟನ್ ಮೂಲಕ ಕೆಲವು ಫೋನ್‌ಗಳಲ್ಲಿ ಪಾವತಿ ಬ್ಲಾಕ್ ಆಗುತ್ತದೆ. ಆದ್ದರಿಂದ ಮೇಲಿನ QR ಡೌನ್‌ಲೋಡ್/ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಮಾಡಿ ಆಪ್‌ನಲ್ಲಿ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ ಅಥವಾ UPI ID ಕಾಪಿ ಮಾಡಿ ಪಾವತಿಸಿ — ಇದು 100% ಕೆಲಸ ಮಾಡುತ್ತದೆ!',
+                              'Due to Google Pay / PhonePe security rules, direct website payment buttons are blocked on personal UPI IDs. Please Save/Screenshot the QR and upload it inside your UPI app, or Copy the UPI ID — works 100%!'
+                            )}
+                          </div>
+                          <a
+                            href={upiDeepLink}
+                            className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-300 hover:text-amber-300 underline underline-offset-2"
+                          >
+                            <Smartphone className="w-3.5 h-3.5" />
+                            <span>
+                              {tr(
+                                'ನೇರ UPI ಆಪ್ ತೆರೆಯಲು ಪ್ರಯತ್ನಿಸಿ (ಕೆಲವು ಆಪ್‌ಗಳಲ್ಲಿ ಮಾತ್ರ)',
+                                'Try opening UPI app directly (optional)'
+                              )}
+                            </span>
+                          </a>
+                        </div>
+                      )}
                     </div>
+                  </div>
+
+                  {/* Quick 3-Step Visual Payment Guide */}
+                  <div className="grid sm:grid-cols-3 gap-2.5 pt-4 border-t border-white/10 text-left">
+                    {[
+                      {
+                        n: '1',
+                        kn: 'QR ಸ್ಕ್ರೀನ್‌ಶಾಟ್ / ಉಳಿಸಿ ಅಥವಾ UPI ID ಕಾಪಿ ಮಾಡಿ',
+                        en: 'Save / Screenshot QR or Copy UPI ID',
+                      },
+                      {
+                        n: '2',
+                        kn: 'PhonePe / GPay / Paytm ನಲ್ಲಿ ಗ್ಯಾಲರಿ QR ಅಪ್‌ಲೋಡ್ ಮಾಡಿ ₹100 ಪಾವತಿಸಿ',
+                        en: 'Open GPay / PhonePe / Paytm → Upload QR from Gallery → Pay ₹100',
+                      },
+                      {
+                        n: '3',
+                        kn: 'ಕೆಳಗೆ 12-ಅಂಕಿಯ UTR ನಮೂದಿಸಿ ಪಾವತಿ ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ',
+                        en: 'Enter 12-digit UTR & upload payment screenshot below',
+                      },
+                    ].map((s) => (
+                      <div
+                        key={s.n}
+                        className="rounded-xl bg-[#040e29]/85 border border-white/10 p-3 flex items-start gap-2.5"
+                      >
+                        <span className="w-6 h-6 rounded-full bg-amber-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">
+                          {s.n}
+                        </span>
+                        <span className="text-[11px] sm:text-xs font-semibold text-slate-200 leading-snug">
+                          {tr(s.kn, s.en)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="flex items-start gap-2 rounded-xl bg-emerald-500/12 border border-emerald-400/30 p-3 text-left">
+                    <ShieldCheck className="w-4 h-4 text-emerald-300 shrink-0 mt-0.5" />
+                    <p className="text-xs text-emerald-100 leading-relaxed">
+                      {tr(
+                        'ಬಿಡ್ಡಿಂಗ್‌ನಲ್ಲಿ ಹರಾಜಾಗದ ಆಟಗಾರರಿಗೆ ₹100/- ಶುಲ್ಕವನ್ನು ಹಿಂತಿರುಗಿಸಲಾಗುವುದು.',
+                        'The ₹100/- entry fee will be refunded if you remain unsold in the auction.'
+                      )}
+                    </p>
                   </div>
                 </div>
 
