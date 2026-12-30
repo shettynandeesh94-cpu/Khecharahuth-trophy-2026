@@ -329,3 +329,25 @@ export async function restorePlayerRecord(playerId) {
   writeLocalPlayers(updated)
   return updated.find((p) => p.id === playerId)
 }
+
+/**
+ * ಸಂಘಟಕರು ಆಟಗಾರರ ಭಾವಚಿತ್ರವನ್ನು (ಫೋಟೋ) ಸುರಕ್ಷಿತವಾಗಿ ಬದಲಾಯಿಸಲು
+ */
+export async function updatePlayerPhoto(playerId, photoDataUrl) {
+  if (!photoDataUrl) throw new Error('Photo is required')
+  if (isSupabaseConfigured && supabase) {
+    const photoUrl = await uploadToBucket('player-photos', photoDataUrl, 'player')
+    const { data, error } = await supabase
+      .from('players')
+      .update({ photo_url: photoUrl })
+      .eq('id', playerId)
+      .select()
+      .single()
+    if (error) throw error
+    return data
+  }
+  const list = readLocalPlayers()
+  const updated = list.map((p) => (p.id === playerId ? { ...p, photo_url: photoDataUrl } : p))
+  writeLocalPlayers(updated)
+  return updated.find((p) => p.id === playerId)
+}

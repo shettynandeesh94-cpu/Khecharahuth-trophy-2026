@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   X,
   Lock,
@@ -21,6 +21,7 @@ import {
   ArchiveRestore,
   Users,
   AlertTriangle,
+  Camera,
 } from 'lucide-react'
 import {
   TOURNAMENT,
@@ -40,11 +41,13 @@ import {
   logoutAdmin,
   fetchAllPlayersAdmin,
   updatePlayerStatus,
+  updatePlayerPhoto,
   softDeletePlayer,
   restorePlayerRecord,
   getPaymentProofUrl,
 } from '../lib/storage'
 import {
+  compressImage,
   exportPlayersToCSV,
   formatKannadaDateTime,
   downloadAuctionCardPNG,
@@ -83,6 +86,10 @@ export default function AdminPanel({ open, onClose, onPlayersChanged }) {
   // Soft-delete reason modal state
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [deleteReason, setDeleteReason] = useState('')
+
+  // Admin replace-player-photo helper
+  const photoReplaceInputRef = useRef(null)
+  const photoReplaceTargetIdRef = useRef('')
 
   const loadPlayers = async () => {
     setLoading(true)
@@ -293,6 +300,34 @@ export default function AdminPanel({ open, onClose, onPlayersChanged }) {
       setActionError(err.message || tr('ಮರುಸ್ಥಾಪಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.', 'Failed to restore player.'))
     } finally {
       setActionBusyId('')
+    }
+  }
+
+  const triggerPhotoReplace = (playerId) => {
+    photoReplaceTargetIdRef.current = playerId
+    photoReplaceInputRef.current?.click()
+  }
+
+  const handlePhotoReplaceFile = async (e) => {
+    const file = e.target.files?.[0]
+    const targetId = photoReplaceTargetIdRef.current
+    e.target.value = ''
+    if (!file || !targetId) return
+
+    setActionBusyId(targetId)
+    setActionError('')
+    try {
+      const { dataUrl } = await compressImage(file, 640, 0.8)
+      await updatePlayerPhoto(targetId, dataUrl)
+      await loadPlayers()
+      onPlayersChanged?.()
+    } catch (err) {
+      setActionError(
+        err.message || tr('ಫೋಟೋ ಬದಲಾಯಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.', 'Could not update player photo.')
+      )
+    } finally {
+      setActionBusyId('')
+      photoReplaceTargetIdRef.current = ''
     }
   }
 
@@ -718,6 +753,17 @@ export default function AdminPanel({ open, onClose, onPlayersChanged }) {
                                 <span>{tr('ಕಾರ್ಡ್', 'Card')}</span>
                               </button>
 
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => triggerPhotoReplace(p.id)}
+                                title={tr('ಆಟಗಾರರ ಫೋಟೋ ಬದಲಾಯಿಸಿ', 'Replace Player Photo')}
+                                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-violet-500/20 hover:bg-violet-500/35 border border-violet-400/40 text-xs font-bold text-violet-200 cursor-pointer disabled:opacity-40"
+                              >
+                                <Camera className="w-3.5 h-3.5" />
+                                <span>{busy ? tr('...', '...') : tr('ಫೋಟೋ', 'Photo')}</span>
+                              </button>
+
                               {p.payment_screenshot_url && (
                                 <button
                                   type="button"
@@ -862,6 +908,15 @@ export default function AdminPanel({ open, onClose, onPlayersChanged }) {
                             </span>
 
                             <div className="flex items-center gap-2 no-print">
+                              <button
+                                type="button"
+                                disabled={actionBusyId === p.id}
+                                onClick={() => triggerPhotoReplace(p.id)}
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-violet-500/20 hover:bg-violet-500/35 border border-violet-400/45 text-xs font-bold text-violet-200 cursor-pointer disabled:opacity-50"
+                              >
+                                <Camera className="w-3.5 h-3.5" />
+                                <span>{tr('ಫೋಟೋ', 'Photo')}</span>
+                              </button>
                               <button
                                 type="button"
                                 onClick={() => openAuctionViewer(approvedDeckPlayers, idx)}
@@ -1323,6 +1378,15 @@ export default function AdminPanel({ open, onClose, onPlayersChanged }) {
           </div>
         </div>
       )}
+
+      {/* Hidden file picker for Admin player photo replacement */}
+      <input
+        ref={photoReplaceInputRef}
+        type="file"
+        accept="image/*"
+        onChange={handlePhotoReplaceFile}
+        className="hidden"
+      />
     </div>
   )
 }
