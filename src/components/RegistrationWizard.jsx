@@ -77,19 +77,25 @@ export default function RegistrationWizard({ onSuccess }) {
   const openTimeMs = TOURNAMENT.registrationOpenISO
     ? new Date(TOURNAMENT.registrationOpenISO).getTime()
     : 0
+  const closeTimeMs = TOURNAMENT.registrationDeadlineISO
+    ? new Date(TOURNAMENT.registrationDeadlineISO).getTime()
+    : 0
   const isBeforeOpen = openTimeMs > 0 && nowMs < openTimeMs
+  const isAfterClose = closeTimeMs > 0 && nowMs >= closeTimeMs
 
   useEffect(() => {
-    if (!openTimeMs || Date.now() >= openTimeMs) return
+    const needOpenTick = openTimeMs > 0 && Date.now() < openTimeMs
+    const needCloseTick = closeTimeMs > 0 && Date.now() < closeTimeMs
+    if (!needOpenTick && !needCloseTick) return
     const timer = setInterval(() => {
       const current = Date.now()
       setNowMs(current)
-      if (current >= openTimeMs) {
+      if ((!openTimeMs || current >= openTimeMs) && (!closeTimeMs || current >= closeTimeMs)) {
         clearInterval(timer)
       }
     }, 1000)
     return () => clearInterval(timer)
-  }, [openTimeMs])
+  }, [openTimeMs, closeTimeMs])
 
   const photoInputRef = useRef(null)
   const proofInputRef = useRef(null)
@@ -225,6 +231,16 @@ export default function RegistrationWizard({ onSuccess }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    if (closeTimeMs > 0 && Date.now() >= closeTimeMs) {
+      setNowMs(Date.now())
+      setSubmitError(
+        tr(
+          'ನೋಂದಣಿ ಸಮಯ ಮುಕ್ತಾಯವಾಗಿದೆ. ಇನ್ನಷ್ಟು ಮಾಹಿತಿಗಾಗಿ ಸಂಘಟಕರನ್ನು ಸಂಪರ್ಕಿಸಿ.',
+          'Registration has closed. Please contact the organizers for help.'
+        )
+      )
+      return
+    }
     if (!validateStep(1)) {
       setStep(1)
       return
@@ -473,6 +489,69 @@ export default function RegistrationWizard({ onSuccess }) {
                 'No need to refresh — the registration form unlocks automatically at the exact second!'
               )}
             </p>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  // Automatically closed gate after scheduled registration deadline (zero refresh needed!)
+  if (isAfterClose && !createdPlayer) {
+    return (
+      <section id="register" className="py-16 sm:py-24 relative scroll-mt-16">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="glass-gold rounded-3xl p-7 sm:p-12 text-center animate-slide-up">
+            <div className="w-20 h-20 rounded-2xl bg-rose-500/20 border-2 border-rose-400/60 flex items-center justify-center mx-auto mb-5 shadow-[0_0_40px_rgba(244,63,94,0.3)]">
+              <Lock className="w-10 h-10 text-rose-300" />
+            </div>
+
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-rose-500/15 border border-rose-400/35 text-rose-200 text-xs font-bold mb-3">
+              <Clock className="w-3.5 h-3.5" />
+              <span>{tr('ಕೊನೆಯ ದಿನಾಂಕ ಮುಗಿದಿದೆ', 'Deadline Passed')}</span>
+            </span>
+
+            <h2 className="font-display text-3xl sm:text-5xl font-extrabold text-white mb-2">
+              {tr('ರಿಜಿಸ್ಟ್ರೇಷನ್ ', 'Registration ')}
+              <span className="text-rose-300">{tr('ಮುಕ್ತಾಯವಾಗಿದೆ', 'Closed')}</span>
+            </h2>
+
+            <p className="text-sm sm:text-base text-slate-300 max-w-xl mx-auto mb-6">
+              {tr(
+                'ಈ ಪಂದ್ಯಾಟದ ಆನ್‌ಲೈನ್ ನೋಂದಣಿ ಸಮಯ ಮುಗಿದಿದೆ. ಈಗಾಗಲೇ ನೋಂದಾಯಿಸಿದ ಆಟಗಾರರಿಗೆ ಧನ್ಯವಾದಗಳು!',
+                'Online registration for this tournament has closed. Thank you to all registered players!'
+              )}
+            </p>
+
+            <div className="inline-flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 px-5 py-3 rounded-2xl bg-blue-950/60 border border-blue-400/25 text-xs sm:text-sm font-semibold text-blue-200 mb-6">
+              <span>
+                {tr('ಬಿಡ್ಡಿಂಗ್ ದಿನಾಂಕ:', 'Bidding Date:')}{' '}
+                <strong className="text-amber-300">
+                  {TOURNAMENT.biddingDateText} ({tr(TOURNAMENT.biddingTimeText, TOURNAMENT.biddingTimeTextEn)})
+                </strong>
+              </span>
+              <span className="opacity-40">•</span>
+              <span>
+                {tr('ಪಂದ್ಯಾಟ:', 'Match:')}{' '}
+                <strong className="text-white">{TOURNAMENT.matchDateText}</strong>
+              </span>
+            </div>
+
+            <div className="text-xs text-slate-300 space-y-1.5">
+              <div className="font-bold text-amber-300">
+                {tr('ತುರ್ತು ಮಾಹಿತಿಗಾಗಿ ಸಂಘಟಕರನ್ನು ಸಂಪರ್ಕಿಸಿ:', 'For urgent queries, contact organizers:')}
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                {TOURNAMENT.contacts.map((c) => (
+                  <a
+                    key={c.phone}
+                    href={`tel:${c.phone}`}
+                    className="px-3 py-1.5 rounded-xl bg-white/8 hover:bg-white/15 border border-white/15 text-xs font-bold text-white"
+                  >
+                    {tr(c.name, c.nameEn)}: {c.phone}
+                  </a>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </section>

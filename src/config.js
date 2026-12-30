@@ -25,7 +25,8 @@ export const TOURNAMENT = {
   registrationOpenText: '25-12-2026 • ಬೆಳಿಗ್ಗೆ 1:52',
   registrationOpenTextEn: '25-12-2026 • 1:52 AM',
 
-  registrationDeadlineISO: '2027-01-05T23:59:59+05:30',
+  // DEMO auto-close test (10:42 PM IST today) — will switch back to '2027-01-05T23:59:59+05:30' after check
+  registrationDeadlineISO: '2026-12-30T22:42:00+05:30',
   registrationDeadlineText: '05-01-2027',
 
   biddingDateISO: '2027-01-11T17:00:00+05:30',
