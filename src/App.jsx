@@ -8,6 +8,7 @@ import RegistrationWizard from './components/RegistrationWizard'
 import ContactFooter from './components/ContactFooter'
 import PosterModal from './components/PosterModal'
 import AdminPanel from './components/AdminPanel'
+import NewYearWish from './components/NewYearWish'
 
 export default function App() {
   const [posterOpen, setPosterOpen] = useState(false)
@@ -16,6 +17,7 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar onOpenAdmin={() => setAdminOpen(true)} />
+      <NewYearWish />
 
       <main className="flex-1">
         <Hero onOpenPoster={() => setPosterOpen(true)} />
